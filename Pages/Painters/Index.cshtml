@@ -1,0 +1,53 @@
+@page
+@model ArtGallery.Pages.Painters.IndexModel
+@{
+    ViewData["Title"] = "Художники";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Художники (@Model.Painters.Count)</h1>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-page="Create" class="btn btn-primary">+ Додати художника</a>
+    }
+</div>
+<form method="get" class="d-flex gap-2 mb-3" style="max-width:480px">
+    <input asp-for="Search" class="form-control" placeholder="Ім'я, країна або напрям" aria-label="Пошук" />
+    <button class="btn btn-primary" type="submit">Знайти</button>
+</form>
+@if (Model.Painters.Count == 0)
+{
+    <div class="alert alert-light border">Записів немає.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle bg-white">
+            <thead class="table-light">
+                <tr><th>Ім'я</th><th>Країна</th><th>Роки життя</th><th>Напрям</th>
+                    <th class="text-end">Картин</th><th class="text-end">Раритетів</th><th class="text-end">Ціна від</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model.Painters)
+                {
+                    <tr>
+                        <td><a asp-page="Info" asp-route-name="@d.Name">@d.Name</a></td>
+                        <td>@d.Country</td>
+                        <td>@d.LifeYears</td>
+                        <td>@d.Movement</td>
+                        <td class="text-end">@d.PaintingCount</td>
+                        <td class="text-end">@(d.RareCount > 0 ? d.RareCount.ToString() : "—")</td>
+                        <td class="text-end">@(d.MinPrice?.Uah() ?? "—")</td>
+                        <td class="text-nowrap text-end">
+                            <a asp-page="Details" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-page="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-secondary">Змінити</a>
+                                <a asp-page="Delete" asp-route-id="@d.Id" class="btn btn-sm btn-outline-danger">Видалити</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

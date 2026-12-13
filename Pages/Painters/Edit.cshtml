@@ -1,0 +1,19 @@
+@page "{id:int}"
+@model ArtGallery.Pages.Painters.EditModel
+@{
+    ViewData["Title"] = "Редагування художника";
+}
+<h1 class="h3">Редагування: @Model.Painter.Name</h1>
+<div class="card shadow-sm border-0"><div class="card-body">
+    <form method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <partial name="_PainterForm" for="Painter" />
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">Зберегти</button>
+            <a asp-page="Index" class="btn btn-link">Скасувати</a>
+        </div>
+    </form>
+</div></div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

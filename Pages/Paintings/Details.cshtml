@@ -1,0 +1,117 @@
+@page "{id:int}"
+@model ArtGallery.Pages.Paintings.DetailsModel
+@{
+    var p = Model.Painting;
+    ViewData["Title"] = p.Title;
+    bool isAdmin = User.IsInRole("Admin");
+    bool signedIn = User.Identity?.IsAuthenticated == true;
+}
+<h1 class="h3">
+    «@p.Title»
+    <partial name="_Badges" model="p" />
+</h1>
+<p class="text-muted"><a asp-page="/Painters/Info" asp-route-name="@p.PainterName">@p.PainterName</a>, @p.Year</p>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <dl class="row bg-white rounded p-3 shadow-sm mb-3">
+            <dt class="col-sm-4">Назва</dt><dd class="col-sm-8">@p.Title</dd>
+            <dt class="col-sm-4">Художник</dt>
+            <dd class="col-sm-8"><a asp-page="/Painters/Details" asp-route-id="@p.PainterId">@p.PainterName</a></dd>
+            <dt class="col-sm-4">Рік створення</dt><dd class="col-sm-8">@p.Year</dd>
+            <dt class="col-sm-4">Техніка</dt><dd class="col-sm-8">@p.Technique</dd>
+            <dt class="col-sm-4">Розмір</dt><dd class="col-sm-8">@(p.Size is null ? "—" : p.Size + " см")</dd>
+            <dt class="col-sm-4">Ціна</dt><dd class="col-sm-8 price fs-5">@p.Price.Uah()</dd>
+            <dt class="col-sm-4">Стан</dt><dd class="col-sm-8" id="painting-status">@p.StatusText</dd>
+            <dt class="col-sm-4">Опис</dt><dd class="col-sm-8">@(p.Description ?? "—")</dd>
+        </dl>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-page="Index" class="btn btn-secondary">До списку</a>
+            @if (isAdmin)
+            {
+                @if (!p.IsSold)
+                {
+                    <form method="post" asp-page-handler="Reserve" asp-route-id="@p.Id">
+                        @if (p.IsReserved)
+                        {
+                            <input type="hidden" name="reserve" value="false" />
+                            <button type="submit" class="btn btn-outline-warning">Зняти резерв</button>
+                        }
+                        else
+                        {
+                            <input type="hidden" name="reserve" value="true" />
+                            <button type="submit" class="btn btn-warning">Зарезервувати</button>
+                        }
+                    </form>
+                }
+                <a asp-page="Edit" asp-route-id="@p.Id" class="btn btn-outline-primary">Редагувати</a>
+                <a asp-page="Delete" asp-route-id="@p.Id" class="btn btn-outline-danger">Видалити</a>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h2 class="h5">Заявка на придбання</h2>
+                @if (p.IsSold)
+                {
+                    <p class="text-muted mb-0">Картину продано – заявки більше не приймаються.</p>
+                }
+                else if (!signedIn)
+                {
+                    <p class="mb-0">Щоб подати заявку, <a asp-page="/Account/Login" asp-route-returnUrl="@($"/Paintings/Details/{p.Id}")">увійдіть</a>
+                        або <a asp-page="/Account/Register">зареєструйтеся</a>.</p>
+                }
+                else if (Model.AlreadyRequested)
+                {
+                    <div class="alert alert-info mb-0" id="already-requested">
+                        Ви вже подали заявку на цю картину. Стан заявки – на сторінці
+                        <a asp-page="/Requests/My">«Мої заявки»</a>.
+                    </div>
+                }
+                else
+                {
+                    @if (p.IsReserved)
+                    {
+                        <p class="small text-warning-emphasis">Картину зарезервовано – заявку буде розглянуто в порядку черги.</p>
+                    }
+                    <form method="post" asp-page-handler="Request" asp-route-id="@p.Id" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                        <div class="mb-2">
+                            <label asp-for="Phone" class="form-label required"></label>
+                            <input asp-for="Phone" class="form-control" placeholder="+380 67 123 45 67" />
+                            <span asp-validation-for="Phone" class="text-danger"></span>
+                        </div>
+                        <div class="mb-2">
+                            <label asp-for="Comment" class="form-label"></label>
+                            <textarea asp-for="Comment" class="form-control" rows="2"></textarea>
+                            <span asp-validation-for="Comment" class="text-danger"></span>
+                        </div>
+                        <button type="submit" class="btn btn-success">Подати заявку</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        @if (isAdmin && Model.Requests.Count > 0)
+        {
+            <div class="card shadow-sm border-0 mt-3">
+                <div class="card-body">
+                    <h2 class="h6">Заявки на цю картину (@Model.Requests.Count)</h2>
+                    <ul class="list-unstyled small mb-2">
+                        @foreach (var r in Model.Requests)
+                        {
+                            <li>@r.UserEmail · @r.CreatedAt.ToString("dd.MM.yyyy HH:mm") · <span class="badge @r.StatusCss">@r.StatusText</span></li>
+                        }
+                    </ul>
+                    <a asp-page="/Requests/Index" class="btn btn-sm btn-outline-dark">Керувати заявками</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

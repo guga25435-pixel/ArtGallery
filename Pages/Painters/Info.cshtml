@@ -1,0 +1,46 @@
+@page "{name?}"
+@model ArtGallery.Pages.Painters.InfoModel
+@{
+    ViewData["Title"] = Model.Painter?.Name ?? "Сторінка художника";
+}
+@* Маршрут варіанта: /Painters/Info/{name}, наприклад /Painters/Info/Куїнджі *@
+@if (string.IsNullOrWhiteSpace(Model.Name))
+{
+    <h1 class="h3">Сторінка художника</h1>
+    <div class="alert alert-info">
+        Вкажіть ім'я художника в адресі, наприклад: <code>/Painters/Info/Куїнджі</code>
+    </div>
+}
+else if (Model.Painter == null)
+{
+    <h1 class="h3">Сторінка художника</h1>
+    <p class="lead">Запит: <strong>@Model.Name</strong></p>
+    <p class="text-muted">Художника з таким ім'ям у галереї немає. <a asp-page="Index">Усі художники</a></p>
+}
+else
+{
+    var a = Model.Painter;
+    <h1 class="h3">@a.Name <small class="text-muted fs-6">@a.LifeYears</small></h1>
+    <p class="lead mb-1">@a.Movement@(a.Country != null ? $" · {a.Country}" : "")</p>
+    <p>@a.Biography</p>
+    <div class="row row-cols-2 row-cols-md-4 g-3 mb-3">
+        <div class="col"><div class="stat"><div class="value">@a.Paintings.Count</div>картин</div></div>
+        <div class="col"><div class="stat"><div class="value">@a.Paintings.Count(p => p.IsRare)</div>раритетів</div></div>
+        <div class="col"><div class="stat"><div class="value">@a.Paintings.Count(p => !p.IsSold)</div>у продажу</div></div>
+        <div class="col"><div class="stat"><div class="value">@(a.Paintings.Count == 0 ? "—" : a.Paintings.Min(p => p.Price).Uah())</div>ціна від</div></div>
+    </div>
+    @if (a.Paintings.Count > 0)
+    {
+        <ul class="list-group mb-3">
+            @foreach (var p in a.Paintings)
+            {
+                p.Painter = a;
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span><a asp-page="/Paintings/Details" asp-route-id="@p.Id">«@p.Title»</a>, @p.Year · @p.Technique <partial name="_Badges" model="p" /></span>
+                    <span class="price">@p.Price.Uah()</span>
+                </li>
+            }
+        </ul>
+    }
+    <a asp-page="Details" asp-route-id="@a.Id" class="btn btn-outline-primary">Повна картка художника</a>
+}

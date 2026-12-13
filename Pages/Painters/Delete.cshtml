@@ -1,0 +1,17 @@
+@page "{id:int}"
+@model ArtGallery.Pages.Painters.DeleteModel
+@{
+    ViewData["Title"] = "Видалення художника";
+    var d = Model.Painter;
+}
+<h1 class="h3 text-danger">Видалити художника «@d.Name»?</h1>
+@if (d.Paintings.Count > 0)
+{
+    <div class="alert alert-warning">
+        Художник має картини в галереї (@d.Paintings.Count). Спочатку видаліть їх або змініть їм автора.
+    </div>
+}
+<form method="post" data-confirm="Видалити художника «@d.Name»?">
+    <button type="submit" class="btn btn-danger">Видалити</button>
+    <a asp-page="Index" class="btn btn-link">Скасувати</a>
+</form>

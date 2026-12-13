@@ -1,0 +1,20 @@
+@page "{year:int:range(1300,2100)}"
+@model ArtGallery.Pages.Paintings.YearModel
+@{
+    ViewData["Title"] = $"Картини {Model.Year} року";
+}
+<h1 class="h3">Картини @Model.Year року створення</h1>
+@if (Model.Paintings.Count == 0)
+{
+    <p class="text-muted">Записів немає.</p>
+}
+else
+{
+    <ul>
+        @foreach (var p in Model.Paintings)
+        {
+            <li><a asp-page="Details" asp-route-id="@p.Id">«@p.Title»</a> – @p.PainterName, @p.Technique, @p.Price.Uah() <partial name="_Badges" model="p" /></li>
+        }
+    </ul>
+}
+<a asp-page="Index" class="btn btn-secondary">До списку</a>

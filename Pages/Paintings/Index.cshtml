@@ -1,0 +1,114 @@
+@page
+@model ArtGallery.Pages.Paintings.IndexModel
+@{
+    ViewData["Title"] = "Картини";
+    bool cards = Model.View == "cards";
+    bool isAdmin = User.IsInRole("Admin");
+}
+@section Header {
+    <div class="container"><p class="text-muted small mb-2">Галерея / Картини</p></div>
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Картини (@Model.Paintings.TotalCount)</h1>
+    <div class="d-flex gap-2">
+        @if (isAdmin)
+        {
+            <a asp-page="Create" class="btn btn-primary">+ Додати</a>
+        }
+        <a class="btn btn-outline-success" asp-page-handler="Export" asp-all-route-data="@Model.Query.ToRouteData()">CSV</a>
+        <div class="btn-group">
+            <a class="btn btn-outline-secondary @(cards ? "" : "active")" asp-all-route-data="@Model.Route()" asp-route-view="table">Таблиця</a>
+            <a class="btn btn-outline-secondary @(cards ? "active" : "")" asp-all-route-data="@Model.Route()" asp-route-view="cards">Картки</a>
+        </div>
+    </div>
+</div>
+
+<form method="get" class="row g-2 mb-3 align-items-center">
+    <input type="hidden" name="view" value="@Model.View" />
+    <input type="hidden" name="sort" value="@Model.Sort" />
+    <div class="col-12 col-md-3">
+        <input asp-for="Search" class="form-control" placeholder="Назва, художник або техніка" aria-label="Пошук" />
+    </div>
+    <div class="col-6 col-md-2">
+        <select asp-for="PainterId" asp-items="Model.PainterOptions" class="form-select" aria-label="Художник">
+            <option value="">Усі художники</option>
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <select asp-for="Technique" asp-items="@(new SelectList(Painting.Techniques))" class="form-select" aria-label="Техніка">
+            <option value="">Усі техніки</option>
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <input asp-for="MaxPrice" type="number" min="0" step="1" class="form-control" placeholder="Ціна до, грн" aria-label="Максимальна ціна" />
+    </div>
+    <div class="col-6 col-md-1">
+        <div class="form-check">
+            <input asp-for="RareOnly" class="form-check-input" />
+            <label asp-for="RareOnly" class="form-check-label">Раритети</label>
+        </div>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Знайти</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">Скинути</a>
+    </div>
+</form>
+
+@if (Model.Paintings.Count == 0)
+{
+    <div class="alert alert-light border">Записів немає. Змініть умови пошуку.</div>
+}
+else if (cards)
+{
+    <div class="row row-cols-1 row-cols-md-3 g-3 mb-3">
+        @foreach (var p in Model.Paintings)
+        {
+            <div class="col"><partial name="_PaintingCard" model="p" /></div>
+        }
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle bg-white">
+            <thead class="table-light">
+                <tr>
+                    <th><a asp-all-route-data="@Model.Route(Model.SortFor("title"))">Назва@(Model.SortIcon("title"))</a></th>
+                    <th><a asp-all-route-data="@Model.Route(Model.SortFor("painter"))">Художник@(Model.SortIcon("painter"))</a></th>
+                    <th class="text-end"><a asp-all-route-data="@Model.Route(Model.SortFor("year"))">Рік@(Model.SortIcon("year"))</a></th>
+                    <th>Техніка</th>
+                    <th class="text-end"><a asp-all-route-data="@Model.Route(Model.SortFor("price"))">Ціна@(Model.SortIcon("price"))</a></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Paintings)
+                {
+                    <tr class="@(p.IsRare ? "row-rare" : "")">
+                        <td>
+                            @p.Title
+                            <partial name="_Badges" model="p" />
+                        </td>
+                        <td><a asp-page="/Painters/Info" asp-route-name="@p.PainterName">@p.PainterName</a></td>
+                        <td class="text-end"><a asp-page="Year" asp-route-year="@p.Year" class="link-secondary">@p.Year</a></td>
+                        <td>@p.Technique</td>
+                        <td class="text-end price">@p.Price.Uah()</td>
+                        <td class="text-nowrap text-end">
+                            <a asp-page="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+                            @if (isAdmin)
+                            {
+                                <a asp-page="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Змінити</a>
+                                <a asp-page="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger">Видалити</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<p class="text-muted small text-center">
+    Показано @Model.Paintings.Count з @Model.Paintings.TotalCount; сторінка @Model.Paintings.PageIndex з @Model.Paintings.TotalPages.
+</p>
+<partial name="_Pager" model="(Model.Paintings.PageIndex, Model.Paintings.TotalPages, (Func<int, Dictionary<string, string>>)(p => Model.Route(null, p)))" />

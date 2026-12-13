@@ -1,0 +1,34 @@
+@page "{id:int}"
+@model ArtGallery.Pages.Painters.DetailsModel
+@{
+    ViewData["Title"] = Model.Painter.Name;
+    var d = Model.Painter;
+}
+<h1 class="h3">@d.Name <small class="text-muted fs-6">@d.LifeYears</small></h1>
+<dl class="row bg-white rounded p-3 shadow-sm">
+    <dt class="col-sm-3">Країна</dt><dd class="col-sm-9">@(d.Country ?? "—")</dd>
+    <dt class="col-sm-3">Роки життя</dt><dd class="col-sm-9">@(d.LifeYears == "" ? "—" : d.LifeYears)</dd>
+    <dt class="col-sm-3">Напрям</dt><dd class="col-sm-9">@(d.Movement ?? "—")</dd>
+    <dt class="col-sm-3">Біографія</dt><dd class="col-sm-9">@(d.Biography ?? "—")</dd>
+</dl>
+<h2 class="h5">Картини художника в галереї (@d.Paintings.Count)</h2>
+@if (d.Paintings.Count == 0)
+{
+    <p class="text-muted">Записів немає.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-3 mb-3">
+        @foreach (var p in d.Paintings)
+        {
+            p.Painter = d;
+            <div class="col"><partial name="_PaintingCard" model="p" /></div>
+        }
+    </div>
+}
+<a asp-page="Index" class="btn btn-secondary">До списку художників</a>
+@if (User.IsInRole("Admin"))
+{
+    <a asp-page="Edit" asp-route-id="@d.Id" class="btn btn-outline-primary">Редагувати</a>
+    <a asp-page="Delete" asp-route-id="@d.Id" class="btn btn-outline-danger">Видалити</a>
+}

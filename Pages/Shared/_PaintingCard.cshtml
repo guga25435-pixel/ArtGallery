@@ -1,0 +1,24 @@
+@model Painting
+<div class="card h-100 painting-card @(Model.IsRare ? "painting-rare" : "")">
+    <div class="card-body">
+        <h2 class="h5 card-title mb-1">
+            «@Model.Title»
+            <partial name="_Badges" model="Model" />
+        </h2>
+        <p class="card-subtitle text-muted small mb-2">@Model.PainterName · @Model.Year р. · @Model.Technique</p>
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <p class="card-text small">@Model.Description</p>
+        }
+        <p class="mb-0">
+            <span class="price">@Model.Price.Uah()</span>
+            @if (Model.Size != null)
+            {
+                <span class="text-muted small ms-2">@Model.Size см</span>
+            }
+        </p>
+    </div>
+    <div class="card-footer bg-transparent border-0 pt-0">
+        <a asp-page="/Paintings/Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+    </div>
+</div>

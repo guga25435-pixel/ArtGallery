@@ -1,0 +1,14 @@
+@model Painting
+@* Значки стану картини: правило варіанта Year < 1950 – «Раритет» *@
+@if (Model.IsRare)
+{
+    <span class="badge badge-rare ms-1" title="Створено до @Painting.RareBeforeYear року">Раритет</span>
+}
+@if (Model.IsSold)
+{
+    <span class="badge text-bg-secondary ms-1">Продано</span>
+}
+else if (Model.IsReserved)
+{
+    <span class="badge text-bg-warning ms-1">Зарезервовано</span>
+}

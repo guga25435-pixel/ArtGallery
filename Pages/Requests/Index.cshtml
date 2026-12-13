@@ -1,0 +1,63 @@
+@page
+@model ArtGallery.Pages.Requests.IndexModel
+@{
+    ViewData["Title"] = "Заявки на придбання";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Заявки на придбання (@Model.Requests.Count)</h1>
+    <div class="btn-group">
+        <a asp-page="Index" class="btn btn-outline-secondary @(Model.Status == null ? "active" : "")">Усі</a>
+        <a asp-page="Index" asp-route-status="Pending" class="btn btn-outline-secondary @(Model.Status == RequestStatus.Pending ? "active" : "")">На розгляді</a>
+        <a asp-page="Index" asp-route-status="Confirmed" class="btn btn-outline-secondary @(Model.Status == RequestStatus.Confirmed ? "active" : "")">Підтверджені</a>
+        <a asp-page="Index" asp-route-status="Rejected" class="btn btn-outline-secondary @(Model.Status == RequestStatus.Rejected ? "active" : "")">Відхилені</a>
+    </div>
+</div>
+@if (Model.Requests.Count == 0)
+{
+    <div class="alert alert-light border">Заявок немає.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle bg-white" id="requests">
+            <thead class="table-light">
+                <tr><th>№</th><th>Картина</th><th>Покупець</th><th>Телефон</th><th>Коментар</th><th>Подано</th><th>Стан</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Requests)
+                {
+                    <tr data-request-id="@r.Id">
+                        <td>@r.Id</td>
+                        <td>
+                            <a asp-page="/Paintings/Details" asp-route-id="@r.PaintingId">«@r.Painting?.Title»</a>
+                            <div class="small text-muted">@r.Painting?.PainterName · @r.Painting?.Price.Uah()</div>
+                        </td>
+                        <td>@r.UserEmail</td>
+                        <td class="text-nowrap">@r.Phone</td>
+                        <td class="small">@r.Comment</td>
+                        <td class="text-nowrap">@r.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            <span class="badge @r.StatusCss">@r.StatusText</span>
+                            @if (r.ProcessedBy != null)
+                            {
+                                <div class="small text-muted">@r.ProcessedBy, @r.ProcessedAt?.ToString("dd.MM.yyyy")</div>
+                            }
+                        </td>
+                        <td class="text-nowrap text-end">
+                            @if (r.Status == RequestStatus.Pending)
+                            {
+                                <form method="post" asp-page-handler="Confirm" asp-route-id="@r.Id" class="d-inline"
+                                      data-confirm="Підтвердити заявку? Картину буде позначено як продану, інші заявки на неї – відхилено.">
+                                    <button type="submit" class="btn btn-sm btn-success">Підтвердити</button>
+                                </form>
+                                <form method="post" asp-page-handler="Reject" asp-route-id="@r.Id" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Відхилити</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

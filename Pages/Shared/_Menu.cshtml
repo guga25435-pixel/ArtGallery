@@ -1,0 +1,32 @@
+@inject SignInManager<IdentityUser> SignInManager
+@{
+    var current = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    string Active(string prefix) => current.StartsWith(prefix) ? "active fw-semibold" : "";
+}
+<nav class="navbar navbar-expand-md navbar-dark app-navbar mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" asp-page="/Index">🖼 ArtGallery</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainMenu" aria-controls="mainMenu"
+                aria-expanded="false" aria-label="Меню">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainMenu">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link @Active("/Paintings")" asp-page="/Paintings/Index">Картини</a></li>
+                <li class="nav-item"><a class="nav-link @Active("/Painters")" asp-page="/Painters/Index">Художники</a></li>
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("/Requests/Index")" asp-page="/Requests/Index">Заявки</a></li>
+                    }
+                    <li class="nav-item"><a class="nav-link @Active("/Requests/My")" asp-page="/Requests/My">Мої заявки</a></li>
+                }
+                <li class="nav-item"><a class="nav-link @Active("/About")" asp-page="/About">Про галерею</a></li>
+                <li class="nav-item"><a class="nav-link @Active("/Contacts")" asp-page="/Contacts">Контакти</a></li>
+            </ul>
+            <partial name="_LoginPartial" />
+        </div>
+    </div>
+</nav>

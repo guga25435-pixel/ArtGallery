@@ -1,0 +1,36 @@
+@page
+@model ArtGallery.Pages.Requests.MyModel
+@{
+    ViewData["Title"] = "Мої заявки";
+}
+<h1 class="h3">Мої заявки на придбання</h1>
+@if (Model.Requests.Count == 0)
+{
+    <div class="alert alert-light border">
+        Ви ще не подали жодної заявки. Оберіть картину в <a asp-page="/Paintings/Index">каталозі</a> і натисніть «Подати заявку».
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle bg-white" id="my-requests">
+            <thead class="table-light">
+                <tr><th>Картина</th><th>Художник</th><th class="text-end">Ціна</th><th>Подано</th><th>Телефон</th><th>Стан</th><th>Розглянуто</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Requests)
+                {
+                    <tr>
+                        <td><a asp-page="/Paintings/Details" asp-route-id="@r.PaintingId">«@r.Painting?.Title»</a></td>
+                        <td>@r.Painting?.PainterName</td>
+                        <td class="text-end price">@r.Painting?.Price.Uah()</td>
+                        <td>@r.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@r.Phone</td>
+                        <td><span class="badge @r.StatusCss">@r.StatusText</span></td>
+                        <td>@(r.ProcessedAt?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

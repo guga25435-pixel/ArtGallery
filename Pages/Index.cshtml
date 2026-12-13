@@ -1,0 +1,52 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Головна";
+}
+<section class="hero">
+    <h1 class="display-6 fw-bold">Художня галерея ArtGallery</h1>
+    <p class="lead mb-4">Живопис і графіка українських та світових майстрів. Знаходьте картини, дізнавайтеся про художників і подавайте заявки на придбання.</p>
+    <form method="get" asp-page="/Paintings/Index" class="d-flex gap-2" style="max-width:520px">
+        <input name="search" class="form-control" placeholder="Назва, художник або техніка" aria-label="Пошук" />
+        <button class="btn btn-warning" type="submit">Знайти</button>
+    </form>
+</section>
+
+<div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-3"><div class="stat"><div class="value">@Model.Stats.PaintingCount</div>картин</div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="value">@Model.Stats.PainterCount</div>художників</div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="value">@Model.Stats.AveragePrice.Uah()</div>середня ціна</div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="value">@Model.Stats.RareCount</div>раритетів (до @Painting.RareBeforeYear р.)</div></div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+    <div class="col">
+        <div class="card h-100 painting-card"><div class="card-body">
+            <h2 class="h5">Картини</h2>
+            <p class="small text-muted">Пошук, фільтри за художником, технікою та ціною, сортування, експорт у CSV.</p>
+            <a asp-page="/Paintings/Index" class="btn btn-primary btn-sm">Перейти</a>
+        </div></div>
+    </div>
+    <div class="col">
+        <div class="card h-100 painting-card"><div class="card-body">
+            <h2 class="h5">Художники</h2>
+            <p class="small text-muted">Біографії, роки життя, художні напрями та всі роботи кожного автора.</p>
+            <a asp-page="/Painters/Index" class="btn btn-primary btn-sm">Перейти</a>
+        </div></div>
+    </div>
+    <div class="col">
+        <div class="card h-100 painting-card"><div class="card-body">
+            <h2 class="h5">Заявки на придбання</h2>
+            <p class="small text-muted">Зареєстровані відвідувачі подають заявки, адміністратор їх підтверджує або відхиляє.</p>
+            <a asp-page="/Requests/My" class="btn btn-primary btn-sm">Мої заявки</a>
+        </div></div>
+    </div>
+</div>
+
+<h2 class="h4 mb-3">Раритети колекції</h2>
+<div class="row row-cols-1 row-cols-md-3 g-3">
+    @foreach (var p in Model.Rare)
+    {
+        <div class="col"><partial name="_PaintingCard" model="p" /></div>
+    }
+</div>

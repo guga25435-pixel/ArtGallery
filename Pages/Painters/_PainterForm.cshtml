@@ -1,0 +1,33 @@
+@model Painter
+<div class="row g-3">
+    <div class="col-12 col-md-6">
+        <label asp-for="Name" class="form-label required"></label>
+        <input asp-for="Name" class="form-control" placeholder="Ім'я Прізвище" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="Country" class="form-label"></label>
+        <input asp-for="Country" class="form-control" placeholder="Україна" />
+        <span asp-validation-for="Country" class="text-danger"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="BirthYear" class="form-label"></label>
+        <input asp-for="BirthYear" class="form-control" />
+        <span asp-validation-for="BirthYear" class="text-danger"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="DeathYear" class="form-label"></label>
+        <input asp-for="DeathYear" class="form-control" />
+        <span asp-validation-for="DeathYear" class="text-danger"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="Movement" class="form-label"></label>
+        <input asp-for="Movement" class="form-control" placeholder="Імпресіонізм" />
+        <span asp-validation-for="Movement" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Biography" class="form-label"></label>
+        <textarea asp-for="Biography" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Biography" class="text-danger"></span>
+    </div>
+</div>

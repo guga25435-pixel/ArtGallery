@@ -1,0 +1,20 @@
+@page "{id:int}"
+@model ArtGallery.Pages.Paintings.DeleteModel
+@{
+    ViewData["Title"] = "Видалення картини";
+    var p = Model.Painting;
+}
+<h1 class="h3 text-danger">Видалити картину?</h1>
+<div class="alert alert-warning">Запис і всі заявки на придбання цієї картини буде остаточно видалено.</div>
+<dl class="row bg-white rounded p-3 shadow-sm">
+    <dt class="col-sm-3">Назва</dt><dd class="col-sm-9">@p.Title</dd>
+    <dt class="col-sm-3">Художник</dt><dd class="col-sm-9">@p.PainterName</dd>
+    <dt class="col-sm-3">Рік створення</dt><dd class="col-sm-9">@p.Year</dd>
+    <dt class="col-sm-3">Техніка</dt><dd class="col-sm-9">@p.Technique</dd>
+    <dt class="col-sm-3">Ціна</dt><dd class="col-sm-9">@p.Price.Uah()</dd>
+</dl>
+<form method="post" data-confirm="Видалити картину «@p.Title»?">
+    <input type="hidden" asp-for="RowVersion" />
+    <button type="submit" class="btn btn-danger">Видалити</button>
+    <a asp-page="Details" asp-route-id="@p.Id" class="btn btn-link">Скасувати</a>
+</form>

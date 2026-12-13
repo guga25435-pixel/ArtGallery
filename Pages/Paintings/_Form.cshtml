@@ -1,0 +1,45 @@
+@model Painting
+@{
+    var painters = (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewData["Painters"]!;
+}
+<div class="row g-3">
+    <div class="col-12 col-md-6">
+        <label asp-for="Title" class="form-label required"></label>
+        <input asp-for="Title" class="form-control" placeholder="Вечір в Україні" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="PainterId" class="form-label required"></label>
+        <select asp-for="PainterId" asp-items="painters" class="form-select">
+            <option value="0">— оберіть художника —</option>
+        </select>
+        <span asp-validation-for="PainterId" class="text-danger"></span>
+        <div class="form-text">Немає у списку? <a asp-page="/Painters/Create" target="_blank">Додати художника</a></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="Year" class="form-label required"></label>
+        <input asp-for="Year" class="form-control" />
+        <span asp-validation-for="Year" class="text-danger"></span>
+        <div class="form-text">До @Painting.RareBeforeYear р. – «Раритет»</div>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="Technique" class="form-label required"></label>
+        <select asp-for="Technique" asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(Painting.Techniques))" class="form-select"></select>
+        <span asp-validation-for="Technique" class="text-danger"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="Price" class="form-label required"></label>
+        <input asp-for="Price" asp-format="{0:0.##}" class="form-control" placeholder="45000" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="Size" class="form-label"></label>
+        <input asp-for="Size" class="form-control" placeholder="60×80" />
+        <span asp-validation-for="Size" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+</div>
